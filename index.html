@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>价格标签打印 - 零售管理系统</title>
+    <style>
+        :root {
+            --primary-orange: #ff6a00;
+            --text-title: #111111;
+            --text-desc: #999999;
+            --bg-body: #ffffff;
+            --border-light: #f0f0f0;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f5f5f5;
+            font-size: 13px;
+        }
+        /* 顶部导航 */
+        .top-nav {
+            background-color: #fafafa;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        .welcome-text {
+            color: #999;
+            margin-right: 25px;
+        }
+        .nav-btn-active {
+            background: #fff;
+            color: var(--primary-orange);
+            font-weight: bold;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .main-content {
+            background-color: var(--bg-body);
+            min-height: calc(100vh - 51px);
+        }
+        /* Banner 容器 */
+        .banner-container {
+            display: flex;
+            padding: 20px 20px 0 20px;
+        }
+        .banner-experience {
+            background-color: #FAF2EC;
+            height: 58px;
+            padding: 0 15px;
+            display: flex;
+            align-items: center;
+            border-radius: 4px;
+            margin-right: 12px;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+        /* 立即体验按钮 - 强烈点击感动效设计 */
+        .btn-exp-large {
+            background: var(--primary-orange);
+            color: #fff;
+            border: none;
+            width: 120px;
+            height: 32px;
+            font-size: 16px;
+            border-radius: 3px;
+            margin-right: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            animation: bounce-clickable 2.5s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(255, 106, 0, 0.3);
+        }
+        .btn-exp-large:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(255, 106, 0, 0.4);
+            background: linear-gradient(45deg, #ff7a10, #ff5a00);
+        }
+        .btn-exp-large:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 4px rgba(255, 106, 0, 0.3);
+            background: #ff5a00;
+        }
+        @keyframes bounce-clickable {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+                box-shadow: 0 4px 8px rgba(255, 106, 0, 0.3);
+            }
+            40% {
+                transform: translateY(-6px);
+                box-shadow: 0 10px 20px rgba(255, 106, 0, 0.4);
+            }
+            60% {
+                transform: translateY(-3px);
+                box-shadow: 0 6px 12px rgba(255, 106, 0, 0.35);
+            }
+        }
+        /* 添加按下效果 */
+        .btn-exp-large::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .btn-exp-large:hover::before {
+            opacity: 1;
+        }
+        /* 添加底部高光 */
+        .btn-exp-large::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to top, rgba(255, 200, 150, 0.4), transparent);
+            border-radius: 0 0 3px 3px;
+        }
+        /* 添加边框动画 */
+        .btn-border {
+            position: relative;
+        }
+        .btn-border::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: 5px;
+            background: linear-gradient(45deg, #ff6a00, #ffaa00, #ff6a00, #ffaa00);
+            z-index: -1;
+            background-size: 400% 400%;
+            animation: border-move 3s ease infinite;
+        }
+        @keyframes border-move {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        /* 右侧信息卡片 */
+        .banner-info {
+            background-color: #FFFBE6;
+            height: 58px;
+            padding: 0 15px;
+            display: flex;
+            align-items: center;
+            flex: 1;
+            justify-content: space-between;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        /* 占位图：淡红色 */
+        .placeholder-tag {
+            width: 64px;
+            height: 42px;
+            background-color: #FDEEEE; /* 淡红色 */
+            color: #E66464; /* 配合淡红色的文字色 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            margin-right: 15px;
+            border-radius: 2px;
+            flex-shrink: 0;
+            border: 1px dashed #F8DADA;
+        }
+        /* 文字大小 14px */
+        .text-14 {
+            font-size: 14px;
+        }
+        .query-section {
+            margin-top: 45px;
+            padding: 0 20px;
+        }
+        .quick-add {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            color: var(--primary-orange);
+            font-weight: bold;
+        }
+        .input-std {
+            height: 32px;
+            border: 1px solid #d9d9d9;
+            border-radius: 2px;
+            padding: 0 8px;
+            box-sizing: border-box;
+            outline: none;
+            font-size: 13px;
+        }
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px 40px;
+            margin-bottom: 20px;
+        }
+        .filter-item {
+            display: flex;
+            align-items: center;
+        }
+        .filter-item label {
+            width: 70px;
+            color: #555;
+            flex-shrink: 0;
+        }
+        .required::before {
+            content: "*";
+            color: red;
+            margin-right: 3px;
+        }
+        .btn-group {
+            margin-left: 70px;
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .btn-outline {
+            background: #fff;
+            border: 1px solid #d9d9d9;
+            height: 32px;
+            padding: 0 20px;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+        .btn-primary {
+            background: var(--primary-orange);
+            color: #fff;
+            border: none;
+            height: 32px;
+            padding: 0 20px;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+        .table-wrap {
+            padding: 0 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #fafafa;
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-light);
+            color: #888;
+        }
+        td {
+            padding: 14px 10px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 13px;
+        }
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 20px;
+            gap: 10px;
+            color: #666;
+        }
+        .page-item {
+            border: 1px solid #d9d9d9;
+            padding: 5px 12px;
+            border-radius: 2px;
+            cursor: pointer;
+            background: #fff;
+        }
+        .page-item.active {
+            background: var(--primary-orange);
+            color: #fff;
+            border-color: var(--primary-orange);
+        }
+        .switch-ui {
+            width: 34px;
+            height: 18px;
+            background: var(--primary-orange);
+            border-radius: 9px;
+            position: relative;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 8px;
+        }
+        .switch-ui::after {
+            content: "";
+            position: absolute;
+            right: 2px;
+            top: 2px;
+            width: 14px;
+            height: 14px;
+            background: #fff;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <span class="welcome-text">Hi 欢迎登录</span>
+        <div class="nav-btn-active">价签打印</div>
+    </div>
+    <div class="main-content">
+        <div class="banner-container">
+            <div class="banner-experience">
+                <button class="btn-exp-large btn-border">立即体验新版</button>
+                <span class="text-14" style="color: #666; cursor: pointer;">去处理 13 个扣分点 ></span>
+            </div>
+            <div class="banner-info">
+                <div style="display: flex; align-items: center; flex: 1;">
+                    <div class="placeholder-tag">价签</div>
+                    <div class="text-14">
+                        <span style="color: var(--text-title); font-weight: 500;">新版价签纸已上线。</span>
+                        <span style="color: var(--text-desc);">若门店已收到新版价签纸，请开启开关，系统将自动匹配新版模板，确保打印精准。</span>
+                    </div>
+                </div>
+                <div>
+                    <span style="color: #666; font-size: 12px;">正在使用新版价签纸</span>
+                    <div class="switch-ui"></div>
+                </div>
+            </div>
+        </div>
+        <div class="query-section">
+            <div class="quick-add">
+                快捷添加商品 <input type="text" class="input-std" style="width: 320px; margin-left: 15px;" placeholder="名称/编码/条码/助记码">
+            </div>
+            <div class="filter-grid">
+                <div class="filter-item">
+                    <label class="required">门店名称</label>
+                    <select class="input-std" style="width: 100%;"><option>湘潭潭城店 (闭店)</option></select>
+                </div>
+                <div class="filter-item">
+                    <label>商品名称</label>
+                    <input type="text" class="input-std" style="width: 100%;" placeholder="请选择">
+                </div>
+                <div class="filter-item">
+                    <label>生效时间</label>
+                    <select class="input-std" style="width: 120px; margin-right: 5px;"><option>具体范围</option></select>
+                    <input type="text" class="input-std" style="flex: 1;" value="2025-12-29 ~ 2025-12-31">
+                </div>
+                <div class="filter-item">
+                    <label>关键字</label>
+                    <input type="text" class="input-std" style="width: 100%;" placeholder="请输入商品名称\编码\条码\助记码">
+                </div>
+                <div class="filter-item">
+                    <label>添加人</label>
+                    <select class="input-std" style="width: 100%;"><option>请选择</option></select>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn-outline">重置</button>
+                <button class="btn-outline">清空</button>
+                <button class="btn-primary">查询</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 30px;"><input type="checkbox"></th>
+                        <th>商品名称</th>
+                        <th>商品条码</th>
+                        <th>销售单位</th>
+                        <th>销售价格</th>
+                        <th>特价</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><input type="checkbox"></td><td>马迭尔牛乳味奶糕60g</td><td>6972199810231</td><td>支</td><td>3.90</td><td style="color: #ff4d4f;">3.89</td><td style="color: var(--primary-orange);">删除 | 预览</td></tr>
+                    <tr><td><input type="checkbox"></td><td>牡丹 (硬真蓝)</td><td>6901028076395</td><td>盒</td><td>4.00</td><td style="color: #ff4d4f;">3.99</td><td style="color: var(--primary-orange);">删除 | 预览</td></tr>
+                    <tr><td><input type="checkbox"></td><td>蒙牛纯牛奶 250ml*12</td><td>6901234567890</td><td>箱</td><td>52.00</td><td style="color: #ff4d4f;">48.50</td><td style="color: var(--primary-orange);">删除 | 预览</td></tr>
+                    <tr><td><input type="checkbox"></td><td>农夫山泉饮用天然水 550ml</td><td>6902157300012</td><td>瓶</td><td>2.00</td><td style="color: #ff4d4f;">1.50</td><td style="color: var(--primary-orange);">删除 | 预览</td></tr>
+                    <tr><td><input type="checkbox"></td><td>乐事薯片原味 75g</td><td>6903214567821</td><td>袋</td><td>7.50</td><td style="color: #ff4d4f;">6.90</td><td style="color: var(--primary-orange);">删除 | 预览</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination">
+            <span>共 5 条记录</span>
+            <div class="page-item active">1</div>
+            <div class="page-item">2</div>
+            <span>跳至 <input type="text" class="input-std" style="width: 40px; text-align: center;" value="1"> 页</span>
+        </div>
+    </div>
+</body>
+</html>
